@@ -1,0 +1,49 @@
+{
+  "name": "create-next-shadcn",
+  "version": "1.0.0",
+  "description": "CLI tool to quickly scaffold Next.js projects with TypeScript, Tailwind CSS, shadcn/ui, and optional packages pre-configured",
+  "type": "module",
+  "author": "Arijit Patra",
+  "license": "MIT",
+  "bin": {
+    "create-next-shadcn": "./bin/index.js"
+  },
+  "files": [
+    "bin"
+  ],
+  "engines": {
+    "node": ">=18.17.0"
+  },
+  "keywords": [
+    "nextjs",
+    "next",
+    "shadcn",
+    "shadcn-ui",
+    "tailwind",
+    "tailwindcss",
+    "typescript",
+    "lucide",
+    "lucide-react",
+    "starter",
+    "template",
+    "cli",
+    "scaffold",
+    "create-app",
+    "boilerplate"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ArijitPatra2906/create-next-shadcn-cli.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ArijitPatra2906/create-next-shadcn-cli/issues"
+  },
+  "homepage": "https://github.com/ArijitPatra2906/create-next-shadcn-cli#readme",
+  "dependencies": {
+    "chalk": "^5.6.0",
+    "execa": "^9.6.0",
+    "fs-extra": "^11.3.1",
+    "inquirer": "^12.9.2",
+    "ora": "^8.2.0"
+  }
+}
