@@ -1,8 +1,10 @@
-# create-next-shadcn
+# nextjs-shadcn-cli
 
 > Quickstart CLI for creating Next.js projects with Tailwind CSS, shadcn/ui, and lucide-react pre-configured.
 
 A streamlined CLI tool that scaffolds a production-ready Next.js application with a beautiful UI component library and essential developer tools.
+
+> **⚠️ Note:** This is a CLI tool. Don't install it globally or in your project. Use `npx` to run it directly (see Quick Start below).
 
 ## Features
 
@@ -16,42 +18,28 @@ A streamlined CLI tool that scaffolds a production-ready Next.js application wit
 
 ## Quick Start
 
+**Just run this command - no installation needed:**
+
 ```bash
-npx create-next-shadcn my-app
+npx create-nextjs-shadcn my-app
 cd my-app
 npm run dev
 ```
 
+That's it! The CLI will guide you through the setup.
+
 ## Usage
 
-### With npx (recommended)
+The recommended way to use this tool is with `npx` - it runs the latest version without installing anything:
 
 ```bash
-npx create-next-shadcn
+npx create-nextjs-shadcn my-project
 ```
 
-### With npm
+You can also use it without specifying a project name, and the CLI will prompt you:
 
 ```bash
-npm create next-shadcn
-```
-
-### With yarn
-
-```bash
-yarn create next-shadcn
-```
-
-### With pnpm
-
-```bash
-pnpm create next-shadcn
-```
-
-### With bun
-
-```bash
-bun create next-shadcn
+npx create-nextjs-shadcn
 ```
 
 ## What's Included

@@ -20,46 +20,97 @@ function detectPkgManager() {
 }
 
 async function main() {
-  console.log(chalk.bold.cyan('\n╔═══════════════════════════════════════════╗'))
+  console.log(
+    chalk.bold.cyan('\n╔═══════════════════════════════════════════╗')
+  )
   console.log(chalk.bold.cyan('║                                           ║'))
-  console.log(chalk.bold.cyan('║  ') + chalk.bold.white('Next.js + shadcn/ui CLI Starter') + chalk.bold.cyan('     ║'))
+  console.log(
+    chalk.bold.cyan('║  ') +
+      chalk.bold.white('Next.js + shadcn/ui CLI Starter') +
+      chalk.bold.cyan('     ║')
+  )
   console.log(chalk.bold.cyan('║                                           ║'))
-  console.log(chalk.bold.cyan('╚═══════════════════════════════════════════╝\n'))
+  console.log(
+    chalk.bold.cyan('╚═══════════════════════════════════════════╝\n')
+  )
 
   const pkgManager = detectPkgManager()
-  console.log(chalk.dim(`Detected package manager: ${chalk.cyan(pkgManager)}\n`))
+  console.log(
+    chalk.dim(`Detected package manager: ${chalk.cyan(pkgManager)}\n`)
+  )
 
-  const answers = await inquirer.prompt([
-    {
+  // Get project name from command line args
+  let projectNameArg = process.argv[2]
+
+  // Handle current directory cases
+  if (projectNameArg === '.' || projectNameArg === './') {
+    projectNameArg = path.basename(process.cwd())
+  }
+
+  const prompts = []
+
+  // Only ask for project name if not provided
+  if (!projectNameArg) {
+    prompts.push({
       type: 'input',
       name: 'projectName',
       message: chalk.bold('What is your project name?'),
       default: 'my-app',
-      validate: (v) => /^[a-z0-9-_]+$/i.test(v) || chalk.red('Please use only letters, numbers, dashes, and underscores'),
+      validate: (v) =>
+        /^[a-z0-9-_]+$/i.test(v) ||
+        chalk.red('Please use only letters, numbers, dashes, and underscores'),
       filter: (v) => v.trim(),
-    },
-    {
-      type: 'checkbox',
-      name: 'extras',
-      message: chalk.bold('Select optional packages (use space to select):'),
-      choices: [
-        { name: chalk.cyan('axios') + chalk.dim(' - Promise-based HTTP client'), value: 'axios' },
-        { name: chalk.cyan('zod') + chalk.dim(' - TypeScript-first schema validation'), value: 'zod' },
-        { name: chalk.cyan('react-hook-form') + chalk.dim(' - Performant form validation'), value: 'react-hook-form' },
-      ],
-    },
-  ])
+    })
+  }
 
-  const { projectName, extras } = answers
-  const projectPath = path.join(process.cwd(), projectName)
+  prompts.push({
+    type: 'checkbox',
+    name: 'extras',
+    message: chalk.bold('Select optional packages (use space to select):'),
+    choices: [
+      {
+        name: chalk.cyan('axios') + chalk.dim(' - Promise-based HTTP client'),
+        value: 'axios',
+      },
+      {
+        name:
+          chalk.cyan('zod') +
+          chalk.dim(' - TypeScript-first schema validation'),
+        value: 'zod',
+      },
+      {
+        name:
+          chalk.cyan('react-hook-form') +
+          chalk.dim(' - Performant form validation'),
+        value: 'react-hook-form',
+      },
+    ],
+  })
+
+  const answers = await inquirer.prompt(prompts)
+
+  const projectName = projectNameArg || answers.projectName
+  const { extras } = answers
+
+  // Handle current directory
+  const isCurrentDir = process.argv[2] === '.' || process.argv[2] === './'
+  const projectPath = isCurrentDir ? process.cwd() : path.join(process.cwd(), projectName)
 
   console.log('\n' + chalk.bold.blue('━━━ Starting Project Setup ━━━\n'))
 
   try {
     const createArgs = [
-      'create-next-app@latest', projectName,
-      '--ts', '--tailwind', '--eslint', '--app', '--src-dir',
-      '--import-alias', '@/*', '--yes', '--skip-install'
+      'create-next-app@latest',
+      isCurrentDir ? '.' : projectName,
+      '--ts',
+      '--tailwind',
+      '--eslint',
+      '--app',
+      '--src-dir',
+      '--import-alias',
+      '@/*',
+      '--yes',
+      '--skip-install',
     ]
     if (pkgManager === 'npm') createArgs.push('--use-npm')
     if (pkgManager === 'yarn') createArgs.push('--use-yarn')
@@ -72,38 +123,49 @@ async function main() {
     process.exit(1)
   }
 
-  process.chdir(projectPath)
+  if (!isCurrentDir) {
+    process.chdir(projectPath)
+  }
 
-  const sp1 = ora({ text: 'Installing dependencies...', spinner: 'dots' }).start()
+  const sp1 = ora({
+    text: 'Installing dependencies...',
+    spinner: 'dots',
+  }).start()
   try {
     await run(pkgManager, ['install'])
-    sp1.succeed(chalk.green('✓ Dependencies installed'))
+    sp1.succeed(chalk.green('Dependencies installed'))
   } catch {
-    sp1.fail(chalk.red('✗ Failed to install dependencies'))
+    sp1.fail(chalk.red('Failed to install dependencies'))
     process.exit(1)
   }
 
   const allDeps = ['lucide-react', 'clsx', ...extras]
   if (allDeps.length) {
-    const sp2 = ora({ text: `Adding packages: ${chalk.cyan(allDeps.join(', '))}`, spinner: 'dots' }).start()
+    const sp2 = ora({
+      text: `Adding packages: ${chalk.cyan(allDeps.join(', '))}`,
+      spinner: 'dots',
+    }).start()
     try {
       const cmd = pkgManager === 'npm' ? 'install' : 'add'
       await run(pkgManager, [cmd, ...allDeps])
-      sp2.succeed(chalk.green('✓ Packages added'))
+      sp2.succeed(chalk.green('Packages added'))
     } catch {
-      sp2.fail(chalk.red('✗ Failed to add packages'))
+      sp2.fail(chalk.red('Failed to add packages'))
       process.exit(1)
     }
   }
 
-  const sp3 = ora({ text: 'Initializing shadcn/ui...', spinner: 'dots' }).start()
+  const sp3 = ora({
+    text: 'Initializing shadcn/ui...',
+    spinner: 'dots',
+  }).start()
   try {
     await run('npx', ['shadcn@latest', 'init', '-d', '-y'])
     sp3.text = 'Adding UI components (button, card)...'
     await run('npx', ['shadcn@latest', 'add', 'button', 'card', '-y', '-o'])
-    sp3.succeed(chalk.green('✓ shadcn/ui configured'))
+    sp3.succeed(chalk.green('shadcn/ui configured'))
   } catch {
-    sp3.fail(chalk.red('✗ Failed to configure shadcn/ui'))
+    sp3.fail(chalk.red('Failed to configure shadcn/ui'))
     process.exit(1)
   }
 
@@ -118,7 +180,9 @@ async function main() {
 
   // Create improved home page
   const homeFile = path.join(projectPath, 'src/app/page.tsx')
-  await fs.writeFile(homeFile, `import { Button } from "@/components/ui/button";
+  await fs.writeFile(
+    homeFile,
+    `import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Sparkles, Zap, Code2 } from "lucide-react";
 
@@ -189,16 +253,29 @@ export default function Home() {
       </div>
     </main>
   );
-}`, 'utf8')
+}`,
+    'utf8'
+  )
 
-  console.log('\n' + chalk.bold.green('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━'))
+  console.log(
+    '\n' + chalk.bold.green('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━')
+  )
   console.log(chalk.bold.green('✓ Project created successfully!'))
   console.log(chalk.bold.green('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n'))
 
   console.log(chalk.bold('Next steps:\n'))
-  console.log(`  ${chalk.dim('1.')} ${chalk.cyan(`cd ${projectName}`)}`)
-  console.log(`  ${chalk.dim('2.')} ${chalk.cyan(`${pkgManager} run dev`)}`)
-  console.log(`  ${chalk.dim('3.')} Open ${chalk.cyan('http://localhost:3000')}\n`)
+  if (isCurrentDir) {
+    console.log(`  ${chalk.dim('1.')} ${chalk.cyan(`${pkgManager} run dev`)}`)
+    console.log(
+      `  ${chalk.dim('2.')} Open ${chalk.cyan('http://localhost:3000')}\n`
+    )
+  } else {
+    console.log(`  ${chalk.dim('1.')} ${chalk.cyan(`cd ${projectName}`)}`)
+    console.log(`  ${chalk.dim('2.')} ${chalk.cyan(`${pkgManager} run dev`)}`)
+    console.log(
+      `  ${chalk.dim('3.')} Open ${chalk.cyan('http://localhost:3000')}\n`
+    )
+  }
 
   if (extras.length > 0) {
     console.log(chalk.dim(`Installed extras: ${extras.join(', ')}\n`))
